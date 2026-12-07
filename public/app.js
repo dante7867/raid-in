@@ -6,10 +6,7 @@ import { combineCVs, charKey, charSpec, parseCharSpec } from './cv-combine.js';
 import { createWrappedPlayer, renderWrappedGif } from './wrapped.js';
 
 // Characters shown when the page is opened for the first time (no saved list, no ?c= in the URL).
-const DEFAULT_CHARACTERS = [
-  { name: 'Dâñtê', realm: 'Ragnaros', region: 'EU' },
-  { name: 'Dáñté', realm: 'Ragnaros', region: 'EU' },
-];
+const DEFAULT_CHARACTERS = [];
 const STORAGE_KEY = 'raidin.characters';
 const PROFILE_KEY = 'raidin.profile';
 const BYOK_KEY = 'raidin.wclKey';
