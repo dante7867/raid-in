@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Raid[in] // Mythic Raiding &amp; M+ Resume</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23e268a8'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='monospace' font-weight='900' font-size='19' fill='%23080a08'%3Ein%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="show-wr-graph show-perf-graph show-mplus-specs">
+  <header>
+    <div class="header-inner">
+      <div class="ascii-banner" aria-label="Raid[in]">
+        <div class="brand-logo">
+          <pre class="brand-art"><span class="p-green">█▀▀▄</span> <span class="p-blue">▄▀▀▄</span> <span class="p-purple">▀█▀</span> <span class="p-orange">█▀▀▄</span>
+<span class="p-green">█▀▀▄</span> <span class="p-blue">█▀▀█</span> <span class="p-purple">▄█▄</span> <span class="p-orange">█▄▄▀</span></pre>
+          <pre class="brand-art brand-in">▀ ▄▀▀▄
+█ █  █</pre>
+        </div>
+        <div class="brand-meta">
+          <span class="brand-sub"><span class="brand-prompt">&gt;</span> MYTHIC RAIDING &amp; M+ RESUME</span>
+          <span class="brand-ver">// WARCRAFTLOGS · RAIDER.IO</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card no-print" id="charPanel">
+      <h3>Characters</h3>
+      <ul id="charList"></ul>
+      <form id="addChar">
+        <label>Character <input name="name" required placeholder="e.g. Kalamazi" /></label>
+        <label>Realm <input name="realm" required placeholder="e.g. Ragnaros" /></label>
+        <label>Region
+          <select name="region">
+            <option>EU</option><option>US</option><option>KR</option><option>TW</option><option>CN</option>
+          </select>
+        </label>
+        <button type="submit">Add character</button>
+      </form>
+      <details id="profileEditor" class="profile-editor">
+        <summary>Applicant info (optional — included in exports)</summary>
+        <div class="profile-grid">
+          <label>Discord <input name="discord" placeholder="e.g. @dante_dc" /></label>
+          <label>BattleTag <input name="btag" placeholder="e.g. dante_bnet#1234" /></label>
+          <label>Availability <input name="availability" placeholder="e.g. Wed/Thu/Sun 19:30-23:00 ST" /></label>
+          <label>Role / Specs <input name="role" placeholder="e.g. Ranged/Melee DPS (Mage, DH)" /></label>
+          <label>UI / VODs link <input name="links" placeholder="https://..." /></label>
+          <label>Notes <input name="notes" placeholder="Short note for recruiters..." /></label>
+        </div>
+      </details>
+      <div id="toolbar" class="toolbar-rows">
+        <div class="toolbar-group">
+          <span class="muted small group-label">Export:</span>
+          <button type="button" id="exportHtml" class="secondary">HTML</button>
+          <button type="button" id="exportGif" class="secondary">GIF</button>
+          <button type="button" id="print" class="secondary">Print / PDF</button>
+          <button type="button" id="copyDiscord" class="secondary">Discord</button>
+          <button type="button" id="copyMd" class="secondary">Markdown</button>
+          <button type="button" id="share" class="secondary">Share link</button>
+        </div>
+        <div id="toggles" class="toolbar-group toggles">
+          <span class="muted small group-label">Data:</span>
+          <button type="button" id="refresh" class="secondary">Refresh all</button>
+          <button type="button" id="wclKeyBtn" class="secondary" title="Optional: use your own Warcraft Logs API key">WCL Key</button>
+        </div>
+      </div>
+      <p id="status" role="status"></p>
+    </section>
+
+    <section id="overview"></section>
+
+    <section id="browser" hidden>
+      <details id="browserDetails" class="browser-details">
+        <summary class="browser-head">
+          <h2>Tier by tier</h2>
+          <div class="no-print browser-controls">
+            <label class="inline"><input type="checkbox" id="onlyCE" /> Only Cutting Edge</label>
+            <label class="inline"><input type="checkbox" id="showDetails" /> Kill details</label>
+            <button type="button" id="expandAll" class="secondary">Expand all</button>
+            <button type="button" id="collapseAll" class="secondary">Collapse all</button>
+          </div>
+        </summary>
+        <div id="tiers"></div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="no-print">
+    <span>─── EOF // RAID[IN] ───</span>
+  </footer>
+
+  <dialog id="wrappedModal" class="wrapped-modal no-print">
+    <div class="wrapped-head">
+      <h3>Export Wrapped GIF</h3>
+      <button type="button" id="gifClose" class="icon" title="Close">×</button>
+    </div>
+    <div class="wrapped-controls">
+      <label class="inline">Format
+        <select id="gifFormat">
+          <option value="landscape">Landscape (800×450 · Discord)</option>
+          <option value="portrait">Portrait (540×960 · Story)</option>
+        </select>
+      </label>
+      <label class="inline" title="Set duration for all slides at once (1–9s)">All (s)
+        <input type="number" id="gifAllSlideSec" class="gif-num" min="1" max="9" step="0.5" placeholder="—" />
+      </label>
+      <label class="inline"><input type="checkbox" id="gifShowWR" checked /> WR</label>
+      <label class="inline"><input type="checkbox" id="gifShowProfile" checked /> Applicant info</label>
+      <label class="inline"><input type="checkbox" id="gifOnlyCE" /> Only CE</label>
+      <label class="inline" title="Smoother animation (~33 fps, larger file)"><input type="checkbox" id="gifHighQuality" /> High quality</label>
+    </div>
+    <div class="wrapped-slides">
+      <span class="muted small">Slides:</span>
+      <span class="slide-opt"><label class="inline"><input type="checkbox" data-slide-toggle="intro" checked /> Intro</label><input type="number" class="gif-num" data-slide-sec="intro" min="1" max="9" step="0.5" value="2.5" /><span class="muted small">s</span></span>
+      <span class="slide-opt"><label class="inline"><input type="checkbox" data-slide-toggle="totals" checked /> Totals</label><input type="number" class="gif-num" data-slide-sec="totals" min="1" max="9" step="0.5" value="3" /><span class="muted small">s</span></span>
+      <span class="slide-opt"><label class="inline"><input type="checkbox" data-slide-toggle="roster" checked /> Roster</label><input type="number" class="gif-num" data-slide-sec="roster" min="1" max="9" step="0.5" value="3" /><span class="muted small">s</span></span>
+      <span class="slide-opt"><label class="inline"><input type="checkbox" data-slide-toggle="wr-graph" checked /> WR graph</label><input type="number" class="gif-num" data-slide-sec="wr-graph" min="1" max="9" step="0.5" value="3.5" /><span class="muted small">s</span></span>
+      <span class="slide-opt"><label class="inline"><input type="checkbox" data-slide-toggle="perf-graph" checked /> Perf graph</label><input type="number" class="gif-num" data-slide-sec="perf-graph" min="1" max="9" step="0.5" value="3.5" /><span class="muted small">s</span></span>
+      <span class="slide-opt"><label class="inline"><input type="checkbox" data-slide-toggle="mplus" checked /> M+</label><input type="number" class="gif-num" data-slide-sec="mplus" min="1" max="9" step="0.5" value="3" /><span class="muted small">s</span></span>
+      <span class="slide-opt"><label class="inline"><input type="checkbox" data-slide-toggle="summary" checked /> Summary</label><input type="number" class="gif-num" data-slide-sec="summary" min="1" max="9" step="0.5" value="4" /><span class="muted small">s</span></span>
+    </div>
+    <div class="wrapped-stage">
+      <canvas id="wrappedCanvas"></canvas>
+    </div>
+    <div class="wrapped-foot">
+      <div class="wrapped-actions">
+        <button type="button" id="gifReplay" class="secondary">Replay</button>
+        <button type="button" id="gifPause" class="secondary">Pause</button>
+        <button type="button" id="gifDownload">Download GIF</button>
+      </div>
+      <span id="gifProgress" class="muted small"></span>
+    </div>
+  </dialog>
+
+  <dialog id="wclKeyModal" class="wrapped-modal wcl-key-modal no-print">
+    <div class="wrapped-head">
+      <h3>Warcraft Logs API Key (Optional)</h3>
+      <button type="button" id="wclKeyClose" class="icon" title="Close">×</button>
+    </div>
+    <p class="small muted">
+      This site uses a shared server key by default. If you hit a rate limit or want your own 3,600 pts/hr quota,
+      create a free client at <a href="https://www.warcraftlogs.com/api/clients" target="_blank" rel="noopener">warcraftlogs.com/api/clients ↗</a>
+      (any redirect URL, e.g. <code>http://localhost</code>).
+    </p>
+    <p class="small muted">
+      Safe by design: this only reads public logs, stays in your browser, and is sent via HTTPS headers per request — never logged or stored on the server.
+    </p>
+    <form id="wclKeyForm" class="wcl-key-form">
+      <label>Client ID <input name="clientId" autocomplete="off" placeholder="e.g. 9f8a7b6c-..." required /></label>
+      <label>Client Secret <input type="password" name="clientSecret" autocomplete="off" placeholder="••••••••••••••••" required /></label>
+      <label class="inline"><input type="checkbox" name="remember" /> Remember in this browser (otherwise cleared when tab closes)</label>
+      <div class="wrapped-actions">
+        <button type="submit">Save key</button>
+        <button type="button" id="wclKeyClear" class="secondary">Clear key</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

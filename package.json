@@ -1,0 +1,16 @@
+{
+  "name": "raid-in",
+  "version": "1.0.0",
+  "description": "Fetch Mythic raid logs for a World of Warcraft character from the Warcraft Logs API",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "node --watch --env-file-if-exists=.env src/server.js",
+    "cli": "node --env-file-if-exists=.env src/cli.js",
+    "test": "node --test"
+  }
+}
